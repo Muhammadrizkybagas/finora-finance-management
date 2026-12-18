@@ -86,3 +86,13 @@ export const savingsGoals = pgTable("savings_goals", {
   deadline: timestamp("deadline"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// tabel audit log
+export const auditLogs = pgTable("audit_logs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  actorEmail: text("actor_email").notNull(),
+  actorRole: text("actor_role").notNull(),
+  action: text("action").notNull(),
+  detail: text("detail").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

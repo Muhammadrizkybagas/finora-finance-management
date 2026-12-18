@@ -3,16 +3,17 @@
 import { useEffect, useState } from "react";
 import { 
   Wallet, ArrowDownRight, ArrowUpRight, Plus, TrendingUp, Search, Bell, 
-  Target, PieChart as PieChartIcon, Lightbulb, ChevronDown, Calendar, AlertCircle, Menu
+  Target, PieChart as PieChartIcon, Lightbulb, Calendar, AlertCircle, Menu
 } from "lucide-react";
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, Legend 
-} from 'recharts';
+} from "recharts";
 import AddTransactionModal from "@/components/dashboard/AddTransactionModal";
 import OnboardingModal from "@/components/dashboard/OnboardingModal";
 import SpendPredictModal from "@/components/dashboard/SpendPredictModal";
 import Sidebar from "@/components/dashboard/Sidebar";
+import ProfileDropdown from "@/components/dashboard/ProfileDropdown";
 import { calculateSmartBudget } from "@/lib/aiBudgeting";
 
 export default function DashboardPage() {
@@ -78,10 +79,10 @@ export default function DashboardPage() {
   let actualPrimer = 0, actualSekunder = 0, actualTersier = 0;
   
   const trendData = [
-    { name: 'Mg 1', Pemasukan: 0, Pengeluaran: 0 },
-    { name: 'Mg 2', Pemasukan: 0, Pengeluaran: 0 },
-    { name: 'Mg 3', Pemasukan: 0, Pengeluaran: 0 },
-    { name: 'Mg 4', Pemasukan: 0, Pengeluaran: 0 },
+    { name: "Mg 1", Pemasukan: 0, Pengeluaran: 0 },
+    { name: "Mg 2", Pemasukan: 0, Pengeluaran: 0 },
+    { name: "Mg 3", Pemasukan: 0, Pengeluaran: 0 },
+    { name: "Mg 4", Pemasukan: 0, Pengeluaran: 0 },
   ];
 
   transactionsList.forEach((t) => {
@@ -95,7 +96,7 @@ export default function DashboardPage() {
 
     const day = new Date(t.createdAt).getDate();
     const weekIdx = Math.min(Math.floor((day - 1) / 7), 3);
-    if (t.type === 'income') trendData[weekIdx].Pemasukan += amt;
+    if (t.type === "income") trendData[weekIdx].Pemasukan += amt;
     else trendData[weekIdx].Pengeluaran += amt;
   });
 
@@ -120,12 +121,10 @@ export default function DashboardPage() {
   const safeDailySpend = (income - expense) > 0 ? Math.round((income - expense) / currentDate.remainingDays) : 0;
 
   const categoryData = [
-    { name: 'Primer', value: actualPrimer, color: '#6A040F' },
-    { name: 'Sekunder', value: actualSekunder, color: '#DC2F02' },
-    { name: 'Tersier', value: actualTersier, color: '#FFBA08' },
+    { name: "Primer", value: actualPrimer, color: "#6A040F" },
+    { name: "Sekunder", value: actualSekunder, color: "#DC2F02" },
+    { name: "Tersier", value: actualTersier, color: "#FFBA08" },
   ].filter(d => d.value > 0);
-
-  const userInitials = userName.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden text-slate-800 relative">
@@ -156,16 +155,8 @@ export default function DashboardPage() {
           <div className="flex items-center gap-4 sm:gap-6">
             <button className="relative text-slate-500 hover:text-slate-700 hidden sm:block"><Bell size={20} /></button>
             <div className="h-8 w-px bg-slate-200 hidden sm:block"></div>
-            <div className="flex items-center gap-3 cursor-pointer">
-              <div className="w-9 h-9 rounded-full bg-[#6A040F] text-white flex items-center justify-center font-bold text-sm shrink-0">
-                {userInitials || "TF"}
-              </div>
-              <div className="hidden sm:block text-sm">
-                <p className="font-bold text-slate-900 leading-tight">{userName}</p>
-                <p className="text-xs text-slate-500">Pengguna Finora</p>
-              </div>
-              <ChevronDown size={16} className="text-slate-400 hidden sm:block" />
-            </div>
+            {/* dropdown profil */}
+            <ProfileDropdown name={userName} roleLabel="Pengguna Finora" />
           </div>
         </header>
 
@@ -189,7 +180,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* SpendPredict */}
+            {/* kartu spendpredict */}
             <div className="bg-[#6A040F] rounded-2xl p-6 sm:p-7 shadow-md text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-bl-full pointer-events-none"></div>
               <div className="space-y-2 relative z-10">
@@ -212,7 +203,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* 3 Kartu Ringkasan Keuangan */}
+            {/* ringkasan keuangan */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
                 <div className="w-10 h-10 rounded-xl bg-rose-50 text-[#6A040F] flex items-center justify-center mb-3"><Wallet size={20} /></div>
@@ -233,7 +224,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Grid Grafik */}
+            {/* grid grafik */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 bg-white p-4 sm:p-6 rounded-2xl border border-slate-100 shadow-sm min-w-0">
                 <div className="flex justify-between items-center mb-6">
@@ -247,9 +238,9 @@ export default function DashboardPage() {
                         <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#6A040F" stopOpacity={0.1}/><stop offset="95%" stopColor="#6A040F" stopOpacity={0}/></linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} dy={10} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} tickFormatter={(value) => `Rp${value/1000}k`} />
-                      <Tooltip formatter={(value: any) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(value))} />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} dy={10} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} tickFormatter={(value) => `Rp${value/1000}k`} />
+                      <Tooltip formatter={(value: any) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(Number(value))} />
                       <Area type="monotone" dataKey="Pemasukan" stroke="#059669" strokeWidth={2} fillOpacity={1} fill="url(#colorIncome)" />
                       <Area type="monotone" dataKey="Pengeluaran" stroke="#6A040F" strokeWidth={2} fillOpacity={1} fill="url(#colorExpense)" />
                     </AreaChart>
@@ -268,8 +259,8 @@ export default function DashboardPage() {
                         <Pie data={categoryData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
                           {categoryData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                         </Pie>
-                        <Tooltip formatter={(value: any) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(value))} />
-                        <Legend layout="vertical" verticalAlign="middle" align="center" iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                        <Tooltip formatter={(value: any) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(Number(value))} />
+                        <Legend layout="vertical" verticalAlign="middle" align="center" iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -281,7 +272,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Grid Bawah: Wawasan & Alokasi dengan Copywriting Profesional */}
+            {/* wawasan & alokasi */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-6">
               
               <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
